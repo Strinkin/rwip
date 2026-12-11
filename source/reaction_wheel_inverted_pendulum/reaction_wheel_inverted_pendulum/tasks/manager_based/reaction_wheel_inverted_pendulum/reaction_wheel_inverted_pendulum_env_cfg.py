@@ -21,7 +21,6 @@ from .mdp import isaac_mdp, local_obs, local_rewards
 # Pre-defined configs
 ##
 
-# from isaaclab_assets.robots.cartpole import CARTPOLE_CFG  # isort:skip
 from reaction_wheel_inverted_pendulum.assets.inverted_inertia_pendulum import INVERTED_INERTIA_PENDULUM_CFG  # isort:skip
 
 
@@ -32,7 +31,7 @@ from reaction_wheel_inverted_pendulum.assets.inverted_inertia_pendulum import IN
 
 @configclass
 class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
-    """Configuration for a cart-pole scene."""
+    """动量轮倒立摆场景配置。"""
 
     # ground plane
     ground = AssetBaseCfg(
@@ -40,8 +39,6 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.GroundPlaneCfg(size=(100.0, 100.0)),
     )
 
-    # robot
-    # robot: ArticulationCfg = CARTPOLE_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
     reaction_wheel_inverted_pendulum: ArticulationCfg = INVERTED_INERTIA_PENDULUM_CFG.replace(
         prim_path="{ENV_REGEX_NS}/Robot"
     )
