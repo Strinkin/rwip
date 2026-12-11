@@ -3,8 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""This sub-module contains the functions that are specific to the environment."""
+"""为任务配置提供 Isaac Lab 和本地 MDP 模块的导入别名。"""
 
-from isaaclab.envs.mdp import *  # noqa: F401, F403
+from isaaclab.envs import mdp as isaac_mdp
 
-from .rewards import *  # noqa: F401, F403
+from . import observations as local_obs
+from . import rewards as local_rewards
+
+__all__ = ["isaac_mdp", "local_obs", "local_rewards"]

@@ -18,10 +18,16 @@ if TYPE_CHECKING:
 
 
 def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneEntityCfg) -> torch.Tensor:
-    """Penalize joint position deviation from a target value."""
-    # extract the used quantities (to enable type-hinting)
+    """计算关节角度偏离目标值的平方和。"""
     asset: Articulation = env.scene[asset_cfg.name]
-    # wrap the joint positions to (-pi, pi)
+    # 将关节角度折算到 ±π 范围内。
     joint_pos = wrap_to_pi(asset.data.joint_pos[:, asset_cfg.joint_ids])
-    # compute the reward
     return torch.sum(torch.square(joint_pos - target), dim=1)
+
+
+def pendulum_upright(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+    """根据摆轴角度奖励直立姿态。"""
+    asset: Articulation = env.scene[asset_cfg.name]
+    angle = asset.data.joint_pos[:, asset_cfg.joint_ids].squeeze(-1)
+    # 下垂时角度为 0、奖励为 -1；直立时角度为 ±π、奖励为 +1。
+    return -torch.cos(angle)

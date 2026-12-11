@@ -17,7 +17,7 @@ from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 
-from . import mdp
+from .mdp import isaac_mdp, local_obs, local_rewards
 
 ##
 # Pre-defined configs
@@ -65,7 +65,7 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
 class ActionsCfg:
     """Action specifications for the MDP."""
 
-    joint_effort = mdp.JointEffortActionCfg(
+    joint_effort = isaac_mdp.JointEffortActionCfg(
         asset_name="reaction_wheel_inverted_pendulum", joint_names=["joint2"], scale=1.0
     )
 
@@ -80,15 +80,15 @@ class ObservationsCfg:
 
         # observation terms (order preserved)
         pendulum_gravity = ObsTerm(
-            func=mdp.body_projected_gravity_b,
+            func=isaac_mdp.body_projected_gravity_b,
             params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
         )
         pendulum_angular_velocity = ObsTerm(
-            func=mdp.observations.pendulum_axis_angular_velocity,
+            func=local_obs.pendulum_axis_angular_velocity,
             params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
         )
         wheel_angular_velocity = ObsTerm(
-            func=mdp.joint_vel,
+            func=isaac_mdp.joint_vel,
             params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint2"])},
         )
 
@@ -106,7 +106,7 @@ class EventCfg:
 
     # reset
     reset_cart_position = EventTerm(
-        func=mdp.reset_joints_by_offset,
+        func=isaac_mdp.reset_joints_by_offset,
         mode="reset",
         params={
             "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
@@ -116,7 +116,7 @@ class EventCfg:
     )
 
     reset_pole_position = EventTerm(
-        func=mdp.reset_joints_by_offset,
+        func=isaac_mdp.reset_joints_by_offset,
         mode="reset",
         params={
             "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"]),
@@ -130,27 +130,15 @@ class EventCfg:
 class RewardsCfg:
     """Reward terms for the MDP."""
 
-    # (1) Constant running reward
-    alive = RewTerm(func=mdp.is_alive, weight=1.0)
-    # (2) Failure penalty
-    terminating = RewTerm(func=mdp.is_terminated, weight=-2.0)
-    # (3) Primary task: keep pole upright
-    pole_pos = RewTerm(
-        func=mdp.joint_pos_target_l2,
-        weight=-1.0,
-        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"]), "target": 0.0},
-    )
-    # (4) Shaping tasks: lower cart velocity
-    cart_vel = RewTerm(
-        func=mdp.joint_vel_l1,
-        weight=-0.01,
-        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"])},
-    )
-    # (5) Shaping tasks: lower pole angular velocity
-    pole_vel = RewTerm(
-        func=mdp.joint_vel_l1,
-        weight=-0.005,
-        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"])},
+    # (1) 存活奖励
+    alive = RewTerm(func=isaac_mdp.is_alive, weight=1.0)
+    # (2) 失败终止惩罚
+    terminating = RewTerm(func=isaac_mdp.is_terminated, weight=-2.0)
+    # (3) 主要任务：摆起并保持摆臂直立
+    upright = RewTerm(
+        func=local_rewards.pendulum_upright,
+        weight=1.0,
+        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint1"])},
     )
 
 
@@ -159,10 +147,10 @@ class TerminationsCfg:
     """Termination terms for the MDP."""
 
     # (1) Time out
-    time_out = DoneTerm(func=mdp.time_out, time_out=True)
+    time_out = DoneTerm(func=isaac_mdp.time_out, time_out=True)
     # (2) Cart out of bounds
     cart_out_of_bounds = DoneTerm(
-        func=mdp.joint_pos_out_of_manual_limit,
+        func=isaac_mdp.joint_pos_out_of_manual_limit,
         params={
             "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
             "bounds": (-3.0, 3.0),
