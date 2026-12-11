@@ -79,11 +79,17 @@ class ObservationsCfg:
         """Observations for policy group."""
 
         # observation terms (order preserved)
-        joint_pos_rel = ObsTerm(
-            func=mdp.joint_pos_rel, params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum")}
+        pendulum_gravity = ObsTerm(
+            func=mdp.body_projected_gravity_b,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
         )
-        joint_vel_rel = ObsTerm(
-            func=mdp.joint_vel_rel, params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum")}
+        pendulum_angular_velocity = ObsTerm(
+            func=mdp.observations.pendulum_axis_angular_velocity,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
+        )
+        wheel_angular_velocity = ObsTerm(
+            func=mdp.joint_vel,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint2"])},
         )
 
         def __post_init__(self) -> None:
