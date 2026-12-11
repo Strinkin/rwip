@@ -44,7 +44,9 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
 
     # robot
     # robot: ArticulationCfg = CARTPOLE_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
-    robot: ArticulationCfg = INVERTED_INERTIA_PENDULUM_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    reaction_wheel_inverted_pendulum: ArticulationCfg = INVERTED_INERTIA_PENDULUM_CFG.replace(
+        prim_path="{ENV_REGEX_NS}/Robot"
+    )
 
 
     # lights
@@ -63,7 +65,9 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
 class ActionsCfg:
     """Action specifications for the MDP."""
 
-    joint_effort = mdp.JointEffortActionCfg(asset_name="robot", joint_names=["slider_to_cart"], scale=100.0)
+    joint_effort = mdp.JointEffortActionCfg(
+        asset_name="reaction_wheel_inverted_pendulum", joint_names=["joint2"], scale=1.0
+    )
 
 
 @configclass
@@ -75,8 +79,12 @@ class ObservationsCfg:
         """Observations for policy group."""
 
         # observation terms (order preserved)
-        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel)
-        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel)
+        joint_pos_rel = ObsTerm(
+            func=mdp.joint_pos_rel, params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum")}
+        )
+        joint_vel_rel = ObsTerm(
+            func=mdp.joint_vel_rel, params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum")}
+        )
 
         def __post_init__(self) -> None:
             self.enable_corruption = False
@@ -95,7 +103,7 @@ class EventCfg:
         func=mdp.reset_joints_by_offset,
         mode="reset",
         params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]),
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
             "position_range": (-1.0, 1.0),
             "velocity_range": (-0.5, 0.5),
         },
@@ -105,7 +113,7 @@ class EventCfg:
         func=mdp.reset_joints_by_offset,
         mode="reset",
         params={
-            "asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]),
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"]),
             "position_range": (-0.25 * math.pi, 0.25 * math.pi),
             "velocity_range": (-0.25 * math.pi, 0.25 * math.pi),
         },
@@ -124,19 +132,19 @@ class RewardsCfg:
     pole_pos = RewTerm(
         func=mdp.joint_pos_target_l2,
         weight=-1.0,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]), "target": 0.0},
+        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"]), "target": 0.0},
     )
     # (4) Shaping tasks: lower cart velocity
     cart_vel = RewTerm(
         func=mdp.joint_vel_l1,
         weight=-0.01,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"])},
+        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"])},
     )
     # (5) Shaping tasks: lower pole angular velocity
     pole_vel = RewTerm(
         func=mdp.joint_vel_l1,
         weight=-0.005,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"])},
+        params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"])},
     )
 
 
@@ -149,7 +157,10 @@ class TerminationsCfg:
     # (2) Cart out of bounds
     cart_out_of_bounds = DoneTerm(
         func=mdp.joint_pos_out_of_manual_limit,
-        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+        params={
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
+            "bounds": (-3.0, 3.0),
+        },
     )
 
 
