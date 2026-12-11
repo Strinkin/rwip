@@ -3,8 +3,6 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-import math
-
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -104,24 +102,25 @@ class ObservationsCfg:
 class EventCfg:
     """Configuration for events."""
 
-    # reset
-    reset_cart_position = EventTerm(
+    # 摆臂从自然下垂附近静止释放。
+    reset_pendulum = EventTerm(
         func=isaac_mdp.reset_joints_by_offset,
         mode="reset",
         params={
-            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
-            "position_range": (-1.0, 1.0),
-            "velocity_range": (-0.5, 0.5),
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint1"]),
+            "position_range": (-0.1, 0.1),
+            "velocity_range": (0.0, 0.0),
         },
     )
 
-    reset_pole_position = EventTerm(
+    # 飞轮每回合从零角度、零转速启动。
+    reset_wheel = EventTerm(
         func=isaac_mdp.reset_joints_by_offset,
         mode="reset",
         params={
-            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["cart_to_pole"]),
-            "position_range": (-0.25 * math.pi, 0.25 * math.pi),
-            "velocity_range": (-0.25 * math.pi, 0.25 * math.pi),
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint2"]),
+            "position_range": (0.0, 0.0),
+            "velocity_range": (0.0, 0.0),
         },
     )
 
@@ -146,16 +145,8 @@ class RewardsCfg:
 class TerminationsCfg:
     """Termination terms for the MDP."""
 
-    # (1) Time out
+    # 摆起期间只按回合时限结束。
     time_out = DoneTerm(func=isaac_mdp.time_out, time_out=True)
-    # (2) Cart out of bounds
-    cart_out_of_bounds = DoneTerm(
-        func=isaac_mdp.joint_pos_out_of_manual_limit,
-        params={
-            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["slider_to_cart"]),
-            "bounds": (-3.0, 3.0),
-        },
-    )
 
 
 ##
