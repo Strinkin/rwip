@@ -1,0 +1,66 @@
+{
+  "assetType": "OpenUSD robot asset",
+  "baseResolution": "preserved-source-no-injected-world-joint",
+  "entrypoint": "robot.usd",
+  "entrypointFormat": "UTF-8 USDA text",
+  "geometryDependencies": [
+    "geometry/base_link_8b95f4a699747275.usd",
+    "geometry/base_link_f12fa4b68f3079ad.usd",
+    "geometry/link1_cf4b61a167f2b495.usd",
+    "geometry/link1_fd16234708ffc42b.usd",
+    "geometry/link2_9af26adb782844e0.usd",
+    "geometry/link2_a3e0f4f55424232f.usd"
+  ],
+  "ok": true,
+  "physicsMappingNotes": {
+    "en": "Planar joints use generic UsdPhysics joints with transZ, rotX, and rotY locked by LimitAPI (low > high), leaving local transX, transY, and rotZ free; floating joints remain generic and are not exact mappings.",
+    "unsupportedJointTypes": [],
+    "zh-CN": "planar 关节使用通用 UsdPhysics Joint，并以 LimitAPI（low > high）锁定 transZ、rotX 和 rotY，仅保留局部 transX、transY 和 rotZ；floating 仍为通用 Joint，不是精确映射。"
+  },
+  "retainedPreviousDirectory": null,
+  "schemaAuthoring": {
+    "downstreamValidationRun": false,
+    "status": "authored, downstream validation not run",
+    "tokens": [
+      "IsaacRobotAPI",
+      "IsaacLinkAPI",
+      "IsaacJointAPI",
+      "PhysxArticulationAPI",
+      "PhysxJointAPI",
+      "NewtonArticulationRootAPI"
+    ]
+  },
+  "schemaVersion": 1,
+  "simulationSettings": {
+    "allowSelfCollision": false,
+    "baseMode": "source",
+    "gainUnits": "SI",
+    "jointDrives": [],
+    "robotType": "default"
+  },
+  "validation": {
+    "activeDrives": 0,
+    "collisionShapes": 3,
+    "configuredDriveApis": 0,
+    "configuredDrives": 0,
+    "configuredJointIntents": 0,
+    "downstreamSchemaStatus": "authored, downstream validation not run",
+    "effortLimitsPreserved": 0,
+    "links": 3,
+    "massProperties": 3,
+    "meshCollisionApproximations": 0,
+    "ok": true,
+    "openUsdVersion": "0.26.8",
+    "physicsJoints": 2,
+    "planarJointsValidated": 0,
+    "preprocessedMeshCollisions": 3,
+    "resolvedMeshGeometries": 6,
+    "rigidBodies": 3,
+    "scope": "bundled OpenUSD structural validation only",
+    "stageReopened": true
+  },
+  "validationScope": {
+    "en": "Generated and structurally reopened with the bundled OpenUSD runtime; Isaac schema tokens were authored, downstream validation not run.",
+    "zh-CN": "已使用内置 OpenUSD 运行时生成并完成结构性重开检查；Isaac schema token 已作者化，未运行下游验证。"
+  }
+}

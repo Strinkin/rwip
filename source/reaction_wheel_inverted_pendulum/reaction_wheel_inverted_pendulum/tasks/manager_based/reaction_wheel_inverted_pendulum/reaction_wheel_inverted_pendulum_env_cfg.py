@@ -23,7 +23,8 @@ from . import mdp
 # Pre-defined configs
 ##
 
-from isaaclab_assets.robots.cartpole import CARTPOLE_CFG  # isort:skip
+# from isaaclab_assets.robots.cartpole import CARTPOLE_CFG  # isort:skip
+from reaction_wheel_inverted_pendulum.assets.inverted_inertia_pendulum import INVERTED_INERTIA_PENDULUM_CFG  # isort:skip
 
 
 ##
@@ -42,7 +43,9 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
     )
 
     # robot
-    robot: ArticulationCfg = CARTPOLE_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    # robot: ArticulationCfg = CARTPOLE_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    robot: ArticulationCfg = INVERTED_INERTIA_PENDULUM_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+
 
     # lights
     dome_light = AssetBaseCfg(

@@ -1,0 +1,12 @@
+{
+  "joints": {
+    "joint1": "joint1",
+    "joint2": "joint2"
+  },
+  "links": {
+    "base_link": "base_link",
+    "link1": "link1",
+    "link2": "link2"
+  },
+  "schemaVersion": 1
+}
