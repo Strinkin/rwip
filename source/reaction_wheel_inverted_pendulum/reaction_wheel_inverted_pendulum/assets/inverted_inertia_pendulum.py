@@ -32,5 +32,7 @@ INVERTED_INERTIA_PENDULUM_CFG = ArticulationCfg(
             gains=UrdfConverterCfg.JointDriveCfg.PDGainsCfg(stiffness=0.0, damping=0.0),
         ),
     ),
+    # 抬高固定底座，为自然下垂时的飞轮留出离地间隙。
+    init_state=ArticulationCfg.InitialStateCfg(pos=(0.0, 0.0, 0.20)),
     actuators={"reaction_wheel": REACTION_WHEEL_ACTUATOR_CFG},
 )
