@@ -130,9 +130,9 @@ class RewardsCfg:
     """Reward terms for the MDP."""
 
     # (1) 存活奖励
-    alive = RewTerm(func=isaac_mdp.is_alive, weight=1.0)
+    # alive = RewTerm(func=isaac_mdp.is_alive, weight=1.0)
     # (2) 非超时终止时扣分（当前只有超时，故不触发）
-    terminating = RewTerm(func=isaac_mdp.is_terminated, weight=-2.0)
+    # terminating = RewTerm(func=isaac_mdp.is_terminated, weight=-2.0)
     # (3) 主要任务：摆起并保持摆臂直立
     upright = RewTerm(
         func=local_rewards.pendulum_upright,
@@ -170,10 +170,10 @@ class ReactionWheelInvertedPendulumEnvCfg(ManagerBasedRLEnvCfg):
     def __post_init__(self) -> None:
         """Post initialization."""
         # general settings
-        self.decimation = 2
-        self.episode_length_s = 5
+        self.decimation = 5  # 每 5 个物理步更新一次策略动作，频率为 100 Hz。
+        self.episode_length_s = 8
         # viewer settings
         self.viewer.eye = (8.0, 0.0, 5.0)
         # simulation settings
-        self.sim.dt = 1 / 120
+        self.sim.dt = 1 / 500  # 物理仿真与执行器每 2 ms 更新一次，频率为 500 Hz。
         self.sim.render_interval = self.decimation
