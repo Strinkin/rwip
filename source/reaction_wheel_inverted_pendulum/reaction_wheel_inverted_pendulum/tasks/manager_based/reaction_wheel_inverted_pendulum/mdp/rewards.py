@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import torch
@@ -31,3 +32,15 @@ def pendulum_upright(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch
     angle = asset.data.joint_pos[:, asset_cfg.joint_ids].squeeze(-1)
     # 下垂时角度为 0、奖励为 -1；直立时角度为 ±π、奖励为 +1。
     return -torch.cos(angle)
+
+
+def upright_hold(
+    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, angle_scale: float, velocity_scale: float
+) -> torch.Tensor:
+    """奖励摆臂接近直立且角速度较低的状态。"""
+    asset: Articulation = env.scene[asset_cfg.name]
+    angle = asset.data.joint_pos[:, asset_cfg.joint_ids].squeeze(-1)
+    angular_velocity = asset.data.joint_vel[:, asset_cfg.joint_ids].squeeze(-1)
+    # 先求与直立角的差，再折算，保证从 ±π 两侧接近时得分一致。
+    error = wrap_to_pi(angle - math.pi)
+    return torch.exp(-0.5 * ((error / angle_scale).square() + (angular_velocity / velocity_scale).square()))

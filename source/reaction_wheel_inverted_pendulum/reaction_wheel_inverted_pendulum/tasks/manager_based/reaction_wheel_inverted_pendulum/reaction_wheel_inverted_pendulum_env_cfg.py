@@ -63,8 +63,8 @@ class ActionsCfg:
     joint_effort = isaac_mdp.JointEffortActionCfg(
         asset_name="reaction_wheel_inverted_pendulum",
         joint_names=["joint2"],
-        scale=1.0,
-        clip={"joint2": (-1.0, 1.0)},
+        scale=0.15,  # 将归一化的单位动作映射为 0.15 N·m。
+        clip={"joint2": (-0.15, 0.15)},  # 缩放后按电机力矩上限裁剪，单位 N·m。
     )
 
 
@@ -133,11 +133,21 @@ class RewardsCfg:
     # alive = RewTerm(func=isaac_mdp.is_alive, weight=1.0)
     # (2) 非超时终止时扣分（当前只有超时，故不触发）
     # terminating = RewTerm(func=isaac_mdp.is_terminated, weight=-2.0)
-    # (3) 主要任务：摆起并保持摆臂直立
+    # (3) 摆起引导：摆臂越接近直立，得分越高。
     upright = RewTerm(
         func=local_rewards.pendulum_upright,
         weight=1.0,
         params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint1"])},
+    )
+    # (4) 低速直立奖励：角度误差和摆轴角速度越小，得分越高。
+    upright_hold = RewTerm(
+        func=local_rewards.upright_hold,
+        weight=1.0,
+        params={
+            "asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint1"]),
+            "angle_scale": 0.20,  # 直立角度误差的平滑尺度，单位 rad。
+            "velocity_scale": 0.50,  # 摆轴角速度的平滑尺度，单位 rad/s。
+        },
     )
 
 
