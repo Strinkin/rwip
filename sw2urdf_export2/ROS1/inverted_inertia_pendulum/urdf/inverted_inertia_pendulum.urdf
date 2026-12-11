@@ -17,9 +17,9 @@
       </material>
     </visual>
     <collision name="collision_0">
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="0.01 0 0.035" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://inverted_inertia_pendulum/meshes/collision/base_link.STL" />
+        <box size="0.055 0.03 0.07" />
       </geometry>
     </collision>
   </link>
@@ -39,9 +39,9 @@
       </material>
     </visual>
     <collision name="collision_0">
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="-0.0055 0 -0.06" rpy="0 0 0" />
       <geometry>
-        <mesh filename="package://inverted_inertia_pendulum/meshes/collision/link1.STL" />
+        <box size="0.01 0.02 0.15" />
       </geometry>
     </collision>
   </link>
@@ -61,9 +61,9 @@
       </material>
     </visual>
     <collision name="collision_0">
-      <origin xyz="0 0 0" rpy="0 0 0" />
+      <origin xyz="-0.009 0 0" rpy="0 1.5707963 0" />
       <geometry>
-        <mesh filename="package://inverted_inertia_pendulum/meshes/collision/link2.STL" />
+        <cylinder radius="0.08" length="0.03" />
       </geometry>
     </collision>
   </link>
@@ -72,13 +72,14 @@
     <child link="link1" />
     <origin xyz="0.049681000000000003 0 0.038470999999999998" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit effort="1" velocity="1" />
+    <limit effort="1" velocity="100" />
+    <dynamics damping="0.001" friction="0" />
   </joint>
   <joint name="joint2" type="continuous">
     <parent link="link1" />
     <child link="link2" />
     <origin xyz="0.025000000000000022 0 -0.12000000000000002" rpy="0 0 0" />
     <axis xyz="1 0 0" />
-    <limit effort="1" velocity="1" />
+    <limit effort="0.15" velocity="59.4" />
   </joint>
 </robot>

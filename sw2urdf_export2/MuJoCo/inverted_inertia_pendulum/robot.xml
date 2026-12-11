@@ -1,31 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mujoco model="inverted_inertia_pendulum">
   <compiler angle="radian" autolimits="false" inertiafromgeom="false" />
+  <custom>
+    <!-- Joint velocity limits in rad/s for controllers that read model metadata. -->
+    <numeric name="joint1_velocity_limit_rad_s" data="100" />
+    <numeric name="joint2_velocity_limit_rad_s" data="59.4" />
+  </custom>
   <asset>
     <mesh name="base_link_visual_0_mesh" file="assets/visual/base_link.STL" scale="1 1 1" />
-    <mesh name="base_link_collision_0_mesh" file="assets/collision/base_link.STL" scale="1 1 1" />
     <mesh name="link1_visual_0_mesh" file="assets/visual/link1.STL" scale="1 1 1" />
-    <mesh name="link1_collision_0_mesh" file="assets/collision/link1.STL" scale="1 1 1" />
     <mesh name="link2_visual_0_mesh" file="assets/visual/link2.STL" scale="1 1 1" />
-    <mesh name="link2_collision_0_mesh" file="assets/collision/link2.STL" scale="1 1 1" />
   </asset>
   <worldbody>
     <body name="base_link" pos="0 0 0" quat="1 0 0 0">
       <inertial pos="0.016500518528352381 -2.1565797062167436E-06 0.022351217909038209" mass="0.046703859933857138" fullinertia="1.5299133701434114E-05 2.3889795035280311E-05 1.4199856370342905E-05 -1.0042586489830193E-09 -5.1287714475529137E-06 2.5314465463005962E-10" />
       <geom name="base_link_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="base_link_visual_0_mesh" rgba="0.10000000000000001 0.5 0.71999999999999997 1" />
-      <geom name="base_link_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="base_link_collision_0_mesh" />
+      <geom name="base_link_collision_0" group="3" pos="0.01 0 0.035" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="box" size="0.0275 0.015 0.035" />
       <body name="link1" pos="0.049681000000000003 0 0.038470999999999998" quat="1 0 0 0">
         <inertial pos="0.0089552949240468416 0.00032230038420900942 -0.1116511209261857" mass="0.14664657823486016" fullinertia="0.00015309193563931638 0.00015024797802762623 3.4029335656648278E-05 9.0701905232016991E-07 2.1847422762806363E-05 3.9045977245125207E-07" />
-        <joint name="joint1" type="hinge" pos="0 0 0" axis="1 0 0" limited="false" />
+        <joint name="joint1" type="hinge" pos="0 0 0" axis="1 0 0" limited="false" actuatorfrclimited="true" actuatorfrcrange="-1 1" damping="0.001" frictionloss="0" />
         <geom name="link1_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="link1_visual_0_mesh" rgba="0.080000000000000002 0.54000000000000004 0.38 1" />
-        <geom name="link1_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="link1_collision_0_mesh" />
+        <geom name="link1_collision_0" group="3" pos="-0.0055 0 -0.06" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="box" size="0.005 0.01 0.075" />
         <body name="link2" pos="0.025000000000000022 0 -0.12000000000000002" quat="1 0 0 0">
           <inertial pos="-0.0039826078338348059 0 4.163336342344337E-17" mass="0.129" fullinertia="0.00060185275923667694 0.00031152255641030298 0.00031152255802856238 -2.7472000652401865E-20 2.9686036214289735E-20 4.3326664185404245E-05" />
-          <joint name="joint2" type="hinge" pos="0 0 0" axis="1 0 0" limited="false" />
+          <joint name="joint2" type="hinge" pos="0 0 0" axis="1 0 0" limited="false" actuatorfrclimited="true" actuatorfrcrange="-0.15 0.15" />
           <geom name="link2_visual_0" group="2" pos="0 0 0" quat="1 0 0 0" contype="0" conaffinity="0" type="mesh" mesh="link2_visual_0_mesh" rgba="0.92000000000000004 0.35999999999999999 0.20000000000000001 1" />
-          <geom name="link2_collision_0" group="3" pos="0 0 0" quat="1 0 0 0" rgba="0.8 0.2 0.2 0.25" type="mesh" mesh="link2_collision_0_mesh" />
+          <geom name="link2_collision_0" group="3" pos="-0.009 0 0" quat="0.7071067906599739 0 0.707106771713121 0" rgba="0.8 0.2 0.2 0.25" type="cylinder" size="0.08 0.015" />
         </body>
       </body>
     </body>
   </worldbody>
+  <actuator>
+    <motor name="joint2_motor" joint="joint2" ctrllimited="true" ctrlrange="-0.15 0.15" forcelimited="true" forcerange="-0.15 0.15" />
+  </actuator>
 </mujoco>

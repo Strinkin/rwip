@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+from dataclasses import replace
+
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -39,7 +41,8 @@ class ReactionWheelInvertedPendulumSceneCfg(InteractiveSceneCfg):
         spawn=sim_utils.GroundPlaneCfg(size=(100.0, 100.0)),
     )
 
-    reaction_wheel_inverted_pendulum: ArticulationCfg = INVERTED_INERTIA_PENDULUM_CFG.replace(
+    reaction_wheel_inverted_pendulum: ArticulationCfg = replace(
+        INVERTED_INERTIA_PENDULUM_CFG,
         prim_path="{ENV_REGEX_NS}/Robot"
     )
 

@@ -18,14 +18,6 @@ if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
 
-def joint_pos_target_l2(env: ManagerBasedRLEnv, target: float, asset_cfg: SceneEntityCfg) -> torch.Tensor:
-    """计算关节角度偏离目标值的平方和。"""
-    asset: Articulation = env.scene[asset_cfg.name]
-    # 将关节角度折算到 ±π 范围内。
-    joint_pos = wrap_to_pi(asset.data.joint_pos[:, asset_cfg.joint_ids])
-    return torch.sum(torch.square(joint_pos - target), dim=1)
-
-
 def pendulum_upright(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
     """根据摆轴角度奖励直立姿态。"""
     asset: Articulation = env.scene[asset_cfg.name]
