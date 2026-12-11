@@ -13,7 +13,7 @@ from . import agents
 
 
 gym.register(
-    id="Template-Reaction-Wheel-Inverted-Pendulum-v0",
+    id="Reaction-Wheel-Inverted-Pendulum-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={

@@ -50,13 +50,15 @@ def main():
 
     # count of environments
     index = 0
-    # acquire all Isaac environments names
+    # List tasks whose configuration belongs to this project.
     for task_spec in gym.registry.values():
-        if "Template-" in task_spec.id and (args_cli.keyword is None or args_cli.keyword in task_spec.id):
-            # add details to table
-            table.add_row([index + 1, task_spec.id, task_spec.entry_point, task_spec.kwargs["env_cfg_entry_point"]])
-            # increment count
-            index += 1
+        config = task_spec.kwargs.get("env_cfg_entry_point")
+        if not isinstance(config, str) or not config.startswith("reaction_wheel_inverted_pendulum."):
+            continue
+        if args_cli.keyword is not None and args_cli.keyword not in task_spec.id:
+            continue
+        table.add_row([index + 1, task_spec.id, task_spec.entry_point, config])
+        index += 1
 
     print(table)
 

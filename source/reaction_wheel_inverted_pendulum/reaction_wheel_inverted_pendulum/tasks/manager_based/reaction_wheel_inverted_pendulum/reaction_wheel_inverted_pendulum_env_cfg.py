@@ -61,7 +61,10 @@ class ActionsCfg:
     """Action specifications for the MDP."""
 
     joint_effort = isaac_mdp.JointEffortActionCfg(
-        asset_name="reaction_wheel_inverted_pendulum", joint_names=["joint2"], scale=1.0
+        asset_name="reaction_wheel_inverted_pendulum",
+        joint_names=["joint2"],
+        scale=1.0,
+        clip={"joint2": (-1.0, 1.0)},
     )
 
 
@@ -128,7 +131,7 @@ class RewardsCfg:
 
     # (1) 存活奖励
     alive = RewTerm(func=isaac_mdp.is_alive, weight=1.0)
-    # (2) 失败终止惩罚
+    # (2) 非超时终止时扣分（当前只有超时，故不触发）
     terminating = RewTerm(func=isaac_mdp.is_terminated, weight=-2.0)
     # (3) 主要任务：摆起并保持摆臂直立
     upright = RewTerm(

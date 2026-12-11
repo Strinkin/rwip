@@ -7,7 +7,7 @@ from isaaclab.sim import UrdfConverterCfg, UrdfFileCfg
 
 # from isaaclab.sim import UsdFileCfg
 
-from .inverted_inertia_pendulum_actuators import REACTION_WHEEL_ACTUATOR_CFG
+from .inverted_inertia_pendulum_actuators import PASSIVE_PENDULUM_JOINT_CFG, REACTION_WHEEL_ACTUATOR_CFG
 
 _WORKSPACE_ROOT = Path(__file__).resolve().parents[4]
 _URDF_PATH = (
@@ -34,5 +34,8 @@ INVERTED_INERTIA_PENDULUM_CFG = ArticulationCfg(
     ),
     # 抬高固定底座，为自然下垂时的飞轮留出离地间隙。
     init_state=ArticulationCfg.InitialStateCfg(pos=(0.0, 0.0, 0.20)),
-    actuators={"reaction_wheel": REACTION_WHEEL_ACTUATOR_CFG},
+    actuators={
+        "passive_pendulum": PASSIVE_PENDULUM_JOINT_CFG,
+        "reaction_wheel": REACTION_WHEEL_ACTUATOR_CFG,
+    },
 )
