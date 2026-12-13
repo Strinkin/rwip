@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def pendulum_axis_angular_velocity(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
-    """Return the angular velocity about the pendulum link's local X axis in rad/s."""
+    """获取摆杆局部坐标系下的轴向角速度(rad/s)。"""
     data = env.scene[asset_cfg.name].data
     quat_w = data.body_link_quat_w[:, asset_cfg.body_ids]  # 获取世界坐标系下的四元数
     ang_vel_w = data.body_link_ang_vel_w[:, asset_cfg.body_ids]  # 获取世界坐标系下的角速度

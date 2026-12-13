@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+from dataclasses import replace
+
 from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
@@ -11,7 +13,7 @@ from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, R
 @configclass
 class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 16
-    max_iterations = 150
+    max_iterations = 1000
     save_interval = 50
     experiment_name = "reaction_wheel_inverted_pendulum"
     policy = RslRlPpoActorCriticCfg(
@@ -36,3 +38,13 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
         desired_kl=0.01,
         max_grad_norm=1.0,
     )
+
+
+@configclass
+class RobustPPORunnerCfg(PPORunnerCfg):
+    """使用基准网络和优化参数的鲁棒训练配置。"""
+
+    num_steps_per_env = 32  # 在 100 Hz 控制频率下，每轮采样 0.32 s。
+    max_iterations = 1000
+    experiment_name = "reaction_wheel_inverted_pendulum_robust"
+    policy = replace(PPORunnerCfg().policy, actor_obs_normalization=True, critic_obs_normalization=True)

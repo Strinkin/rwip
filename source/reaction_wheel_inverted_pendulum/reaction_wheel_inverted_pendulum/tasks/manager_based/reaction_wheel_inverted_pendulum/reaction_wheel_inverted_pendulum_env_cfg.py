@@ -97,8 +97,35 @@ class ObservationsCfg:
             self.enable_corruption = False
             self.concatenate_terms = True
 
-    # observation groups
+    # 创建 policy 观测组供 Actor 使用。在这里等价于 policy = PolicyCfg()。
     policy: PolicyCfg = PolicyCfg()
+
+    """
+    Critic 和 Actor 读取相同的 5 维观测，因此复用 PolicyCfg 创建 critic 组。
+    如果单独定义 CriticCfg，下面的写法等价。
+
+    @configclass
+    class CriticCfg(ObsGroup):
+        pendulum_gravity = ObsTerm(
+            func=isaac_mdp.body_projected_gravity_b,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
+        )
+        pendulum_angular_velocity = ObsTerm(
+            func=local_obs.pendulum_axis_angular_velocity,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", body_names=["link1"])},
+        )
+        wheel_angular_velocity = ObsTerm(
+            func=isaac_mdp.joint_vel,
+            params={"asset_cfg": SceneEntityCfg("reaction_wheel_inverted_pendulum", joint_names=["joint2"])},
+        )
+
+        def __post_init__(self) -> None:
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
+    critic: CriticCfg = CriticCfg()
+    """
+    critic: PolicyCfg = PolicyCfg()
 
 
 @configclass
@@ -169,7 +196,7 @@ class TerminationsCfg:
 
 @configclass
 class ReactionWheelInvertedPendulumEnvCfg(ManagerBasedRLEnvCfg):
-    # Scene settings
+    # num_envs 是并行环境数量，env_spacing 是网格中相邻环境坐标原点的间距，单位为米。
     scene: ReactionWheelInvertedPendulumSceneCfg = ReactionWheelInvertedPendulumSceneCfg(num_envs=4096, env_spacing=4.0)
     # Basic settings
     observations: ObservationsCfg = ObservationsCfg()
