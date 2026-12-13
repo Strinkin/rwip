@@ -7,7 +7,8 @@
 
 from isaaclab.envs import mdp as isaac_mdp
 
+from . import events as local_events
 from . import observations as local_obs
 from . import rewards as local_rewards
 
-__all__ = ["isaac_mdp", "local_obs", "local_rewards"]
+__all__ = ["isaac_mdp", "local_events", "local_obs", "local_rewards"]
