@@ -19,6 +19,10 @@ import cli_args  # isort: skip
 parser = argparse.ArgumentParser(description="Train an RL agent with RSL-RL.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
 parser.add_argument("--video_length", type=int, default=200, help="Length of the recorded video (in steps).")
+parser.add_argument("--action_stats", action="store_true", help="Report policy outputs and reaction-wheel torques.")
+parser.add_argument(
+    "--action_stats_steps", type=int, default=800, help="Maximum number of policy steps for action statistics."
+)
 parser.add_argument(
     "--disable_fabric", action="store_true", default=False, help="Disable fabric and use USD I/O operations."
 )
@@ -40,6 +44,8 @@ cli_args.add_rsl_rl_args(parser)
 AppLauncher.add_app_launcher_args(parser)
 # parse the arguments
 args_cli, hydra_args = parser.parse_known_args()
+if args_cli.action_stats and args_cli.action_stats_steps < 1:
+    parser.error("--action_stats_steps must be positive when --action_stats is enabled.")
 # always enable cameras to record video
 if args_cli.video:
     args_cli.enable_cameras = True
@@ -53,8 +59,12 @@ simulation_app = app_launcher.app
 
 """Rest everything follows."""
 
+import csv
 import os
 import time
+from contextlib import contextmanager, nullcontext
+from itertools import count
+from pathlib import Path
 
 import gymnasium as gym
 import torch
@@ -78,6 +88,43 @@ from isaaclab_tasks.utils import get_checkpoint_path
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
 import reaction_wheel_inverted_pendulum.tasks  # noqa: F401
+
+
+@contextmanager
+def open_action_trace(log_dir: str):
+    """Create a CSV with a numbered suffix when the default name is already used."""
+    for index in count():
+        suffix = f"_{index}" if index else ""
+        path = Path(log_dir) / f"action_trace{suffix}.csv"
+        try:
+            trace_file = path.open("x", newline="", encoding="utf-8")
+        except FileExistsError:
+            continue
+        with trace_file:
+            yield path, trace_file
+        break
+
+
+def print_action_stats(samples: list[torch.Tensor]) -> None:
+    """Print summary statistics and a signed histogram for each sampled signal."""
+    if not samples:
+        print("[INFO] No action samples collected.")
+        return
+
+    labels = ("Raw policy output (unitless)", "Target torque (N·m)", "Applied torque (N·m)")
+    values = torch.cat(samples, dim=0)
+    probabilities = torch.tensor([0.05, 0.50, 0.95], dtype=values.dtype)
+    print(f"\n[INFO] Action statistics: {len(samples)} policy steps, {values.shape[0]} samples per signal.")
+    for label, signal in zip(labels, values.unbind(dim=-1)):
+        p05, p50, p95 = torch.quantile(signal, probabilities).tolist()
+        counts, edges = torch.histogram(signal, bins=10)
+        print(
+            f"\n{label}: mean={signal.mean():.5f}, std={signal.std(unbiased=False):.5f}, "
+            f"min={signal.min():.5f}, p05={p05:.5f}, p50={p50:.5f}, p95={p95:.5f}, max={signal.max():.5f}"
+        )
+        for index, count in enumerate(counts.tolist()):
+            right_bracket = "]" if index == len(counts) - 1 else ")"
+            print(f"  [{edges[index]: .5f}, {edges[index + 1]: .5f}{right_bracket} {100 * count / signal.numel():6.2f}%")
 
 
 @hydra_task_config(args_cli.task, args_cli.agent)
@@ -174,33 +221,70 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     dt = env.unwrapped.step_dt
 
+    action_samples = []
+    if args_cli.action_stats:
+        asset = env.unwrapped.scene["reaction_wheel_inverted_pendulum"]
+        pendulum_joint_id = asset.find_joints("joint1")[0][0]
+        wheel_joint_id = asset.find_joints("joint2")[0][0]
+
     # reset environment
     obs = env.get_observations()
     timestep = 0
-    # simulate environment
-    while simulation_app.is_running():
-        start_time = time.time()
-        # run everything in inference mode
-        with torch.inference_mode():
-            # agent stepping
-            actions = policy(obs)
-            # env stepping
-            obs, _, dones, _ = env.step(actions)
-            # reset recurrent states for episodes that have terminated
-            policy_nn.reset(dones)
-        if args_cli.video:
+    trace_context = open_action_trace(log_dir) if args_cli.action_stats else nullcontext((None, None))
+    with trace_context as (trace_path, trace_file):
+        trace_writer = None
+        if trace_file is not None:
+            trace_writer = csv.writer(trace_file)
+            trace_writer.writerow(
+                (
+                    "step", "time_s", "env_id", "raw_action",
+                    "target_torque_nm", "applied_torque_nm", "wheel_velocity_rad_s", "joint1_position_rad",
+                )
+            )
+            trace_file.flush()
+            print(f"[INFO] Action trace CSV: {trace_path}", flush=True)
+
+        while simulation_app.is_running():
+            start_time = time.time()
+            with torch.inference_mode():
+                actions = policy(obs)
+                if trace_writer is not None:
+                    # Record the actor's output before scaling and clipping.
+                    raw_action = actions[:, 0].clone()
+                obs, _, dones, _ = env.step(actions)
+                if trace_file is not None and trace_writer is not None:
+                    target = asset.data.joint_effort_target[:, wheel_joint_id]
+                    applied = asset.data.applied_torque[:, wheel_joint_id]
+                    velocity = asset.data.joint_vel[:, wheel_joint_id]
+                    position = asset.data.joint_pos[:, pendulum_joint_id]
+                    # At a reset, the reported joint state already belongs to the next episode.
+                    reset = dones.bool()
+                    velocity = velocity.masked_fill(reset, float("nan"))
+                    position = position.masked_fill(reset, float("nan"))
+                    samples = torch.stack((raw_action, target, applied, velocity, position), dim=-1).cpu()
+                    action_samples.append(samples[:, :3])
+                    step = timestep + 1
+                    timestamp_s = f"{step * dt:.9f}"
+                    trace_writer.writerows(
+                        (step, timestamp_s, env_id, *sample) for env_id, sample in enumerate(samples.tolist())
+                    )
+                    trace_file.flush()
+                policy_nn.reset(dones)
             timestep += 1
-            # Exit the play loop after recording one video
-            if timestep == args_cli.video_length:
+            if (args_cli.video and timestep == args_cli.video_length) or (
+                args_cli.action_stats and timestep == args_cli.action_stats_steps
+            ):
                 break
 
-        # time delay for real-time evaluation
-        sleep_time = dt - (time.time() - start_time)
-        if args_cli.real_time and sleep_time > 0:
-            time.sleep(sleep_time)
+            # time delay for real-time evaluation
+            sleep_time = dt - (time.time() - start_time)
+            if args_cli.real_time and sleep_time > 0:
+                time.sleep(sleep_time)
 
     # close the simulator
     env.close()
+    if args_cli.action_stats:
+        print_action_stats(action_samples)
 
 
 if __name__ == "__main__":

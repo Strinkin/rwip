@@ -66,8 +66,8 @@ class ActionsCfg:
     joint_effort = isaac_mdp.JointEffortActionCfg(
         asset_name="reaction_wheel_inverted_pendulum",
         joint_names=["joint2"],
-        scale=0.15,  # 将归一化的单位动作映射为 0.15 N·m。
-        clip={"joint2": (-0.15, 0.15)},  # 缩放后按电机力矩上限裁剪，单位 N·m。
+        scale=0.15,  # 将 Actor 的无量纲原始输出乘以 0.15，得到目标力矩（N·m）。
+        clip={"joint2": (-0.15, 0.15)},  # 将缩放后的目标力矩裁剪到 [-0.15, 0.15] N·m。
     )
 
 
